@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventricl: the human body in 3D</title>
+<meta name="description" content="Ventricl is a free 3D anatomy and medical terminology study tool for high school and college classes, created by Ashvath Dinesh.">
+<meta name="author" content="Ashvath Dinesh">
+<meta property="og:title" content="Ventricl: the human body in 3D">
+<meta property="og:description" content="Explore a 3D human body, learn the body systems, and practice medical terminology. Created by Ashvath Dinesh.">
+<meta property="og:image" content="models/tex/hero.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='lgA' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ef4444'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3ClinearGradient id='lgB' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.22'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23lgA)'/%3E%3Crect width='64' height='64' rx='18' fill='url(%23lgB)'/%3E%3Cpath d='M7 26 H13 L16 21 L19 26 L32 51 L45 13 L48 26 H57' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, confident study companion for anatomy and medical terms.
+   IDEA: a modern app: deep charcoal, crisp type, one indigo-to-teal accent gradient, soft depth instead of sci-fi chrome.
+   LAYOUT: top bar; home page with hero; app views keep side panels around the 3D viewer; stacks on phones. */
+:root{color-scheme:dark;--bg:#0b0c10;--bg2:#111218;--panel:#14151c;--panel2:#1a1b23;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+ --ink:#ededf2;--mute:#9b9cab;--dim:#6e6f7d;--a1:#ef4444;--a2:#3b82f6;--grad:linear-gradient(135deg,var(--a1),var(--a2));--cy:#7ea6ff;--cy2:#c7d7ff;--hot:#f43f5e;--ok:#34d399;--bad:#f87171;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Geist,sans-serif;font-weight:600;margin:0;line-height:1.15;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--cy2)}
+:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+::selection{background:rgba(79,140,255,.35)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);background:rgba(11,12,16,.78);backdrop-filter:saturate(1.4) blur(14px);position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;padding:0}
+.logo svg{width:30px;height:30px;filter:drop-shadow(0 4px 14px rgba(239,68,68,.25))}
+.logo h1{font-size:19px;font-weight:650;letter-spacing:-.035em;color:var(--ink)}
+.logo small{display:none}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+nav.tabs button{background:transparent;border:0;padding:7px 16px;min-height:38px;border-radius:999px;color:var(--mute);font-weight:500;font-size:14px;transition:color .15s,background .15s}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+main{padding:16px max(3vw,14px) 34px}
+.view{display:none}.view.on{display:block}
+/* home */
+.home{max-width:1180px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:center;min-height:min(78vh,720px);position:relative}
+.hero::before{content:"";position:absolute;inset:-10% -20% auto 30%;height:80%;background:radial-gradient(closest-side,rgba(79,140,255,.18),transparent),radial-gradient(closest-side at 70% 60%,rgba(244,63,94,.12),transparent);filter:blur(20px);pointer-events:none;z-index:-1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:5px 12px 5px 8px;background:rgba(255,255,255,.02)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--grad)}
+.hero h2{font-size:clamp(42px,6.4vw,84px);font-weight:650;letter-spacing:-.045em;line-height:1;margin:20px 0 18px}
+.hero h2 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lede{font-size:clamp(16px,1.6vw,19px);color:var(--mute);max-width:50ch;margin:0 0 28px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn.big{min-height:48px;padding:0 22px;font-size:15px;font-weight:550;border-radius:999px}
+.btn.primary{background:var(--ink);color:#0b0c10;border-color:transparent}
+.btn.primary:hover{background:#fff;border-color:transparent;box-shadow:0 8px 30px rgba(79,140,255,.35)}
+.heroimg{position:relative;display:flex;justify-content:center;align-items:flex-end;height:min(74vh,680px)}
+.heroimg img{height:100%;width:auto;max-width:100%;object-fit:contain;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+.heroimg .tag{position:absolute;font-size:12.5px;color:var(--ink);background:rgba(20,21,28,.82);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;backdrop-filter:blur(8px);white-space:nowrap}
+.heroimg .tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--a2);margin-right:7px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:8px 0 56px;overflow:hidden}
+.stats div{padding:20px 22px;border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.03em}
+.stats span{color:var(--mute);font-size:14px}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 18px}
+.sechead h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em}
+.sechead p{color:var(--mute);margin:6px 0 0;max-width:56ch}
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:56px}
+.feat{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;min-height:220px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s,background .2s;overflow:hidden;color:var(--ink)}
+.feat:hover{border-color:var(--line2);transform:translateY(-2px);background:var(--panel2)}
+.feat .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(79,140,255,.12);border:1px solid rgba(79,140,255,.25);margin-bottom:10px}
+.feat .ico svg{width:22px;height:22px;stroke:var(--cy2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:20px;letter-spacing:-.02em}
+.feat p{color:var(--mute);margin:0;max-width:44ch}
+.feat .go{margin-top:auto;padding-top:14px;font-size:14px;color:var(--ink);font-weight:500}
+.feat .go::after{content:" →";transition:margin .2s}.feat:hover .go::after{margin-left:4px}
+.feat::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgba(79,140,255,.16),transparent);pointer-events:none}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:40px}
+.steps div{border-top:1px solid var(--line2);padding-top:14px}
+.steps b{font-family:"Geist Mono",monospace;font-size:13px;color:var(--a2);font-weight:500}
+.steps h3{font-size:17px;margin:6px 0 4px}.steps p{margin:0;color:var(--mute);font-size:14.5px}
+/* layout around viewer */
+.stage{display:grid;grid-template-columns:272px minmax(0,1fr) 370px;gap:14px;height:calc(100vh - 100px);min-height:560px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;overflow:auto;position:relative;scrollbar-width:thin;scrollbar-color:#2a2b36 transparent}
+.panel h2{font-size:16px;color:var(--ink);margin-bottom:10px}
+.panel h3{font-size:12px;color:var(--dim);margin:18px 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+#viewerWrap{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:radial-gradient(70% 60% at 50% 45%,#1a1c27 0%,#0e0f14 70%)}
+#viewer{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;pointer-events:none;font-size:12.5px;color:var(--mute)}
+.hud.tl{top:12px;left:14px}.hud.tr{top:12px;right:14px;text-align:right}.hud.bl{bottom:12px;left:14px}
+.hud.tr{color:var(--ink)}.hud.tr .k{color:var(--dim)}
+.pill{display:inline-block;background:rgba(20,21,28,.7);border:1px solid var(--line);border-radius:999px;padding:3px 10px;backdrop-filter:blur(8px);margin:0 0 4px 4px}
+.vtools{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;background:rgba(20,21,28,.72);border:1px solid var(--line);border-radius:12px;padding:4px;backdrop-filter:blur(10px)}
+.vtools button{background:transparent;border:0;color:var(--mute);min-width:38px;min-height:38px;border-radius:8px;font-size:14px}
+.vtools button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.chip,.btn{background:var(--panel2);border:1px solid var(--line2);color:var(--ink);min-width:44px;min-height:40px;border-radius:10px;padding:6px 12px;transition:background .15s,border-color .15s}
+.chip:hover,.btn:hover{border-color:rgba(255,255,255,.24);background:#20212b}
+.btn.hot{border-color:rgba(244,63,94,.55);color:#ffe4e6;background:rgba(244,63,94,.08)}
+.btn.small,.chip{min-height:32px;font-size:13.5px;padding:4px 11px;border-radius:8px}
+#tip{position:absolute;pointer-events:none;padding:5px 10px;background:rgba(20,21,28,.92);border:1px solid var(--line2);color:var(--ink);font-size:13px;border-radius:8px;transform:translate(14px,-50%);display:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px;gap:2px}
+.seg button{flex:1;background:transparent;border:0;padding:6px;min-height:34px;color:var(--mute);border-radius:7px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.layer{display:grid;grid-template-columns:22px 1fr 76px;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.layer input[type=range]{width:76px;accent-color:var(--a2)}
+.layer input[type=checkbox]{width:16px;height:16px;accent-color:var(--a2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.search{position:relative}
+.search input,.tinput{width:100%;padding:9px 12px;min-height:42px;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;font-size:15px}
+.search input:focus,.tinput:focus{outline:none;border-color:rgba(79,140,255,.6);box-shadow:0 0 0 3px rgba(79,140,255,.15)}
+#results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;max-height:260px;overflow:auto;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#results button,.list button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:7px 11px;color:var(--ink);font-size:14px;border-radius:7px}
+#results button:hover,.list button:hover,.list button.on{background:rgba(79,140,255,.14);color:#fff}
+details.grp{border-top:1px solid var(--line);padding:4px 0}
+details.grp summary{cursor:pointer;padding:7px 0;color:var(--ink);font-size:14px}
+.info .cat{display:inline-block;font-size:12px;padding:2px 9px;border:1px solid rgba(244,63,94,.4);color:#fecdd3;border-radius:999px;margin-right:6px;background:rgba(244,63,94,.06)}
+.info h2{font-size:24px;color:#fff;margin:8px 0 10px}
+.info p{margin:4px 0 8px}
+.info ul{margin:4px 0 8px;padding-left:18px}.info li{margin:3px 0}
+.term{background:rgba(79,140,255,.07);border:1px solid rgba(79,140,255,.16);border-radius:10px;padding:9px 12px;margin:6px 0}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sysrow{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+/* systems */
+.syslist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;padding:8px 10px;min-height:42px;color:var(--ink);border-radius:10px}
+.syslist button.on,.syslist button:hover{border-color:var(--line2);background:var(--panel2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+/* enzyme lab */
+.lab{display:grid;grid-template-columns:260px minmax(0,1fr) 350px;gap:14px}
+.fig{position:relative;min-height:300px}
+.fig svg{width:100%;height:auto;display:block}
+.meter{margin:10px 0}.meter .bar{height:8px;background:rgba(255,255,255,.06);position:relative;border-radius:999px;overflow:visible}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--grad);border-radius:999px;transition:width .3s}
+.meter .norm{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.7;border-radius:2px}
+.slider{margin:12px 0}.slider label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.slider input{width:100%;accent-color:var(--a2);height:28px}
+.effects li{margin:6px 0}
+/* terminology */
+.tgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}
+.card3d{perspective:1000px;max-width:560px;margin:10px auto}
+.flip{position:relative;height:280px;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}
+.flip.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;border:1px solid var(--line2);background:linear-gradient(160deg,#1c1d27,#13141a);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.face.back{transform:rotateY(180deg);border-color:rgba(244,63,94,.4)}
+.face .big{font-weight:650;letter-spacing:-.03em;font-size:clamp(28px,5vw,42px);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
+.opts button{background:var(--panel2);border:1px solid var(--line2);padding:12px 14px;min-height:48px;border-radius:12px;text-align:left;color:var(--ink);transition:border-color .15s,background .15s}
+.opts button:hover:not(:disabled){border-color:rgba(255,255,255,.26)}
+.opts button.right{border-color:var(--ok);background:rgba(52,211,153,.1)}
+.opts button.wrong{border-color:var(--bad);background:rgba(248,113,113,.1)}
+.score{font-family:"Geist Mono",monospace;font-size:16px;color:var(--a2)}
+.builder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.builder select{width:100%;min-height:42px;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:15px}
+.result{font-weight:650;letter-spacing:-.03em;font-size:clamp(24px,4vw,36px);color:#fff;margin:14px 0 4px}
+.parts span{display:inline-block;padding:4px 11px;margin:3px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2)}
+.parts span.p{border-color:rgba(79,140,255,.55)}.parts span.s{border-color:rgba(244,63,94,.55)}
+.stack td{vertical-align:top}
+.byline{margin:0 0 12px;color:var(--mute)}.byline span{color:var(--ink);font-weight:600}.byline b{font-weight:600;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot{border-top:1px solid var(--line);padding:22px max(3vw,14px) 30px;color:var(--mute);font-size:14px}.foot summary{cursor:pointer;color:var(--ink);font-weight:500}.foot p{max-width:900px;margin:8px 0}.foot a{color:var(--cy2)}
+.src{margin-top:14px;font-size:14px;color:var(--mute)}.src summary{cursor:pointer;color:var(--cy2)}.src p{margin:6px 0 0}
+.info h2{font-size:24px}.info .h2s{font-size:20px}.cat.cy{border-color:rgba(79,140,255,.45);color:var(--cy2);background:rgba(79,140,255,.08)}.sub{margin-top:-6px}
+.nogl{position:absolute;inset:40% 10% auto;text-align:center;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:12px}
+#loadBox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(11,12,16,.45);pointer-events:none;color:var(--mute);font-size:14px}
+#loadBox i{width:40px;height:40px;border:2px solid rgba(255,255,255,.1);border-top-color:var(--a1);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vtools button.lit,#spin[aria-pressed=true]{color:#fff;background:rgba(79,140,255,.25)}
+.credit{position:absolute;left:14px;bottom:12px;font-size:12.5px;color:var(--mute);max-width:min(460px,70%);line-height:1.45}.credit summary{cursor:pointer;color:var(--dim)}.credit summary:hover{color:var(--ink)}.credit p{margin:6px 0 0;background:rgba(20,21,28,.95);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}.credit a{color:var(--cy2)}
+.typebox{display:grid;gap:4px}.chk{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}.chk input{width:16px;height:16px;accent-color:var(--a2)}
+.prog{height:6px;background:rgba(255,255,255,.06);border-radius:999px;margin-top:6px;overflow:hidden}.prog div{height:100%;background:var(--grad);border-radius:999px}
+.hook{color:#fecdd3}.wp{color:#fff;font-weight:600}.scenario{font-size:clamp(17px,2.2vw,20px);line-height:1.6;color:#fff;margin:16px 0;max-width:70ch}.opts.tests{grid-template-columns:1fr 1fr}.opts.tests button[aria-pressed=true]{border-color:var(--a1);background:rgba(79,140,255,.14)}.opts.tests button.right{border-color:var(--ok);background:rgba(52,211,153,.12)}.opts.tests button.wrong{border-color:var(--bad);background:rgba(248,113,113,.12)}.opts button:disabled{cursor:default;opacity:1}.btn:disabled{opacity:.4;cursor:default}.review{padding-left:22px}.review li{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--ok);background:var(--panel2);border-radius:0 10px 10px 0}.review li.no{border-left-color:var(--bad)}.review p{margin:4px 0}@media(max-width:600px){.opts.tests{grid-template-columns:1fr}}
+.qprompt{font-size:clamp(20px,3vw,28px);margin:18px 0;color:#fff;letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){.hud .hint{display:none}}
+@media(max-width:1180px){.stage{grid-template-columns:240px minmax(0,1fr);height:auto}.stage>#viewerWrap{height:70vh;min-height:460px}.stage>.right{grid-column:1/-1}.lab{grid-template-columns:240px minmax(0,1fr)}.lab>.right{grid-column:1/-1}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding-top:20px}.heroimg{height:58vh}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}.features,.steps{grid-template-columns:1fr}}
+@media(max-width:760px){.hud.bl{display:none}.stage,.lab,.tgrid{grid-template-columns:minmax(0,1fr)}.stage>#viewerWrap{order:-1;height:62vh;min-height:380px}.builder{grid-template-columns:1fr}nav.tabs{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav.tabs button{flex:1 0 auto;padding:7px 12px;font-size:13px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <button class="logo" data-tab="home" aria-label="Ventricl home">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lgA)"/><rect width="64" height="64" rx="18" fill="url(#lgB)"/><path d="M7 26 H13 L16 21 L19 26 L32 51 L45 13 L48 26 H57" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>Ventricl</h1>
+ </button>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-tab="home" aria-selected="false">Home</button>
+  <button role="tab" data-tab="anatomy" aria-selected="true">Explore</button>
+  <button role="tab" data-tab="systems" aria-selected="false">Systems</button>
+  <button role="tab" data-tab="lab" aria-selected="false">Enzyme lab</button>
+  <button role="tab" data-tab="terms" aria-selected="false">Terminology</button>
+ </nav>
+</header>
+<main>
+ <section class="view" id="v-home"><div class="home">
+  <div class="hero">
+   <div>
+    <span class="eyebrow"><i></i>Anatomy and medical terminology, in one place · by Ashvath Dinesh</span>
+    <h2>The human body,<br><span>in 3D.</span></h2>
+    <p class="lede">Spin a real anatomical model, peel it back layer by layer, and click any bone, muscle, vessel or nerve to learn what it does. Then lock in the medical terms with flashcards and practice tests.</p>
+    <div class="cta"><button class="btn big primary" data-tab="anatomy">Explore the body</button><button class="btn big" data-tab="terms">Practice terms</button></div>
+   </div>
+   <div class="heroimg"><img src="models/tex/hero.png" alt="The 3D male and female anatomy models" width="900" height="1000"><span class="tag" style="left:4%;top:22%">Click any structure</span><span class="tag" style="right:2%;top:46%">Peel back 6 layers</span><span class="tag" style="left:10%;bottom:16%">Male and female</span></div>
+  </div>
+  <div class="stats"><div><b>1,600+</b><span>clickable structures</span></div><div><b>11</b><span>body systems</span></div><div><b>652</b><span>word parts with memory tricks</span></div><div><b>180</b><span>practice test questions</span></div></div>
+  <div class="sechead"><div><h2>Four ways to study</h2><p>Everything runs in your browser. No sign-up, nothing to install.</p></div></div>
+  <div class="features">
+   <button class="feat" data-tab="anatomy"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7 11h10M12 15l-3 6M12 15l3 6"/></svg></span><h3>Explore the body</h3><p>Rotate, zoom and click. Each structure opens with its function, parts, word roots and key facts.</p><span class="go">Open the 3D model</span></button>
+   <button class="feat" data-tab="systems"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c-3 4-6 6-6 10a6 6 0 0 0 12 0c0-4-3-6-6-10z"/><path d="M12 10v8M9 14h6"/></svg></span><h3>Body systems</h3><p>Pick a system and watch its organs, bones, vessels and nerves light up while the rest fades away.</p><span class="go">See the systems</span></button>
+   <button class="feat" data-tab="lab"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><h3>Enzyme lab</h3><p>Block an enzyme in a real pathway and see what happens to the body downstream.</p><span class="go">Run an experiment</span></button>
+   <button class="feat" data-tab="terms"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><h3>Medical terminology</h3><p>Every word part from the class list, with memory tricks, flashcards, a word builder and chapter practice tests.</p><span class="go">Start studying</span></button>
+  </div>
+  <div class="steps">
+   <div><b>01</b><h3>See it</h3><p>Find the structure on the model and look at it from every side.</p></div>
+   <div><b>02</b><h3>Name it</h3><p>Break its name into prefix, root and suffix so the term explains itself.</p></div>
+   <div><b>03</b><h3>Test it</h3><p>Answer clinical scenario questions until the terms stick.</p></div>
+  </div>
+ </div></section>
+ <!-- shared 3D stage (anatomy + systems) -->
+ <section class="view" id="v-stage">
+  <div class="stage">
+   <aside class="panel left" id="leftPanel"></aside>
+   <div id="viewerWrap">
+    <canvas id="viewer" aria-label="Interactive 3D human body. Drag to rotate, scroll to zoom, click a structure to learn about it."></canvas>
+    <div class="hud tl" id="hudTL"><span class="hint">Drag to rotate · Scroll to zoom · Click to inspect</span></div>
+    <div class="hud tr" id="hudTR"></div>
+    <div class="vtools">
+     <button id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+     <button id="zout" title="Zoom out" aria-label="Zoom out">−</button>
+     <button id="vFront" title="Front view">F</button>
+     <button id="vSide" title="Side view">S</button>
+     <button id="vBack" title="Back view">B</button>
+     <button id="spin" title="Auto-rotate" aria-pressed="false">⟳</button>
+     <button id="reset" title="Reset view">⌂</button>
+    </div>
+    <div id="tip"></div>
+    <div id="loadBox"><i></i><span>Loading…</span></div>
+    <details class="credit"><summary>Model credits</summary><p>Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body shape: MakeHuman (CC0), via open-anatomy-3d (CC BY 4.0); skin and head shape of both bodies: MakeHuman (CC0); skin textures, hair, eyebrows and eyelashes: ara3d-data (CC0, made from MakeHuman assets). Changed for this site: parts simplified, female anatomy re-fitted to the female body, MakeHuman bodies posed and fitted to the skeletons, nerve paths and thyroid drawn as schematics. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a></p></details>
+   </div>
+   <aside class="panel right info" id="info" aria-live="polite"></aside>
+  </div>
+ </section>
+ <section class="view" id="v-lab"></section>
+ <section class="view" id="v-terms"></section>
+</main>
+<footer class="foot"><div class="byline"><span>Ventricl</span> · Created by <b>Ashvath Dinesh</b> · Wayzata High School, MN · © 2026</div><details><summary>About & credits</summary>
+ <p><b>Created by Ashvath Dinesh</b>, a student at Wayzata High School, MN. Ventricl is a study tool for high school and college anatomy and medical terminology classes.</p>
+ <p><b>Medical terminology:</b> word lists follow the chapters of <i>Introduction to Medical Terminology</i>, 2nd edition, by Linda Stanhope and Kimberly Turnbull (Goodheart-Willcox), as compiled by Molly Jordan. Memory tricks and examples are original to this site.</p>
+ <p><b>3D anatomy:</b> BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs from the Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female organ layout assembled by open-anatomy-3d (CC BY 4.0); skin and head shape of both bodies from MakeHuman (CC0); skin textures, hair, eyebrows, eyelashes and eye texture from the ara3d-data package (CC0, made from MakeHuman assets). Modified for this site: parts simplified, female anatomy re-fitted to the female body, MakeHuman bodies posed and fitted to the skeletons, limb nerves and thyroid drawn as schematics. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a></p>
+ <p><b>Note:</b> this is a study aid, not medical advice. Anatomy is simplified and not to exact scale.</p></details></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script src="data3.js"></script>
+<script src="terms.js"></script>
+<script src="practice.js"></script>
+<script src="parts.js"></script>
+<script src="labs.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
