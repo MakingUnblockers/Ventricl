@@ -68,9 +68,9 @@ function prepUnit(mesh,layer,body,keepColor){const g=mesh.geometry;if(!g.getAttr
  return mesh;}
 function regPart(label,key,kind,sysg,color){let i=PARTS.findIndex(p=>p[0]===label&&p[4]===key);if(i<0){PARTS.push([label,key,kind,color,key,sysg]);i=PARTS.length-1;}return i;}
 const TEXL=new THREE.TextureLoader();const TEXC={};
-function tex(name){if(!TEXC[name]){const t=TEXL.load("models/tex/"+name);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;TEXC[name]=t;}return TEXC[name];}
+function tex(name){if(!TEXC[name]){const t=TEXL.load(name);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;TEXC[name]=t;}return TEXC[name];}
 function skinTexName(body){return body.skinTex[state.tone]||body.skinTex.medium;}
-async function addHead(body,sex){const d=await (await fetch("models/skin_"+sex+".json")).json();body.skinTex=d.skinTex;
+async function addHead(body,sex){const d=await (await fetch("skin_"+sex+".json")).json();body.skinTex=d.skinTex;
  const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(o.v,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(o.uv,2));g.setIndex(o.f);return g;};
  const part=(g,pid)=>g.setAttribute("_part",new THREE.BufferAttribute(new Uint16Array(g.getAttribute("position").count).fill(pid),1));
  const g=geo(d.skin);part(g,regPart("Skin","skin","skin","integumentary","#e8b89a"));
@@ -92,7 +92,7 @@ async function addHead(body,sex){const d=await (await fetch("models/skin_"+sex+"
    mm.userData.deco=true;mm.renderOrder=p.kind==="hair"?8:7;}
   mm.geometry.computeVertexNormals();body.root.add(mm);body.units.push(mm);}}
 function setTone(t){state.tone=t;try{localStorage.setItem("anat-tone",t);}catch(e){}for(const b of Object.values(BODY))if(b&&b.skinTex)for(const u of b.units)if(u.userData.textured){u.material.map=tex(skinTexName(b));u.material.needsUpdate=true;}}
-async function addNerves(body,sex){if(!NERVES)NERVES=await (await fetch("models/nerves.json")).json();
+async function addNerves(body,sex){if(!NERVES)NERVES=await (await fetch("nerves.json")).json();
  const d=NERVES[sex];
  const addMesh=(geo,pid,layer)=>{const n=geo.getAttribute("position").count;geo.setAttribute("_part",new THREE.BufferAttribute(new Uint16Array(n).fill(pid),1));
   const m=new THREE.Mesh(geo);prepUnit(m,layer,body);body.root.add(m);body.units.push(m);};
@@ -120,7 +120,7 @@ function loadBody(sex){if(BODY[sex])return BODY[sex].ready;
    for(const u of body.units){u.geometry.computeBoundsTree();const pa=u.geometry.getAttribute('_part'),idx=u.geometry.index.array,tp=u.userData.triPart;for(let t=0;t<tp.length;t++)tp[t]=pa.getX(idx[t*3]);}
    showLoad(null);body.loaded=true;res(body);};
   const fail=e=>{showLoad(null);wrap.insertAdjacentHTML("beforeend",'<p class="nogl">The 3D model could not load. Check your connection and reload.</p>');rej(e);};
-  const x=new XMLHttpRequest();x.open("GET",`models/${nm}.js`);
+  const x=new XMLHttpRequest();x.open("GET",`${nm}.js`);
   x.onprogress=ev=>showLoad(`Loading ${nm} body…`,ev.total?ev.loaded/ev.total*100:null);
   x.onerror=fail;
   x.onload=()=>{try{if(x.status>=400)throw new Error("HTTP "+x.status);const t=x.responseText;const a=t.indexOf('="')+2,b=t.lastIndexOf('"');const bin=atob(t.slice(a,b));const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
